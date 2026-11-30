@@ -1,0 +1,23 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: netguard-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m detection.train_model
+    # ONE worker only: the monitoring engine is a background thread inside the process.
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: APP_ENV
+        value: production
+      - key: MONITOR_MODE
+        value: demo
+      - key: ALLOW_LIVE_CAPTURE
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      # Free-tier disk is ephemeral (SQLite resets on redeploy). For persistence,
+      # create a Render PostgreSQL database and set DATABASE_URL to its internal URL.
